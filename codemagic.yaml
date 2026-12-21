@@ -1,0 +1,15 @@
+workflows:
+android-build:
+name: Мой Сюжет — Android APK
+max_build_duration: 60
+environment:
+flutter: stable
+scripts:
+- name: Подготовка Android-проекта
+script: flutter create --platforms=android .
+- name: Установка зависимостей
+script: flutter pub get
+- name: Сборка APK
+script: flutter build apk --release
+artifacts:
+- build/app/outputs/flutter-apk/*.apk
