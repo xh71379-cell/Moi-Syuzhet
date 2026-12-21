@@ -52,10 +52,10 @@ class _HomePageState extends State<HomePage> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList(storageKey) ?? [];
     final loaded = saved.map((item) {
-      final split = item.split('\n');
+      final split = item.split('\\n');
       return StoryBook(
         title: split.isNotEmpty ? split.first : '',
-        description: split.length > 1 ? split.sublist(1).join('\n') : '',
+        description: split.length > 1 ? split.sublist(1).join('\\n') : '',
       );
     }).toList();
     if (!mounted) return;
@@ -69,7 +69,7 @@ class _HomePageState extends State<HomePage> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
       storageKey,
-      books.map((b) => '${b.title}\n${b.description}').toList(),
+      books.map((b) => '${b.title}\\n${b.description}').toList(),
     );
   }
 
@@ -277,4 +277,4 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-}             
+}
