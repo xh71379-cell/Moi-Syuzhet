@@ -277,4 +277,125 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+  class StoryItem {
+  StoryItem({
+    required this.title,
+    required this.description,
+    this.iconCode = 0,
+  });
+  String title;
+  String description;
+  int iconCode; // индекс иконки для персонажа/локации и т.п.
+  }
+  List<StoryItem> characters = [];
+static const charactersKey = 'my_characters';
+
+Future<void> loadCharacters() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getStringList(charactersKey) ?? [];
+  characters = saved.map((s) {
+    final parts = s.split('\\n');
+    return StoryItem(
+      title: parts.isNotEmpty ? parts[0] : '',
+      description: parts.length > 1 ? parts.sublist(1).join('\\n') : '',
+    );
+  }).toList();
+  if (mounted) setState(() {});
+}
+
+Future<void> saveCharacters() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setStringList(
+    charactersKey,
+    characters.map((c) => '${c.title}\\n${c.description}').toList(),
+  );
+}
+
+Future<void> addCharacter() async {
+  final title = TextEditingController();
+  final description = TextEditingController();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Новый персонаж'),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            controller: title,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Имя',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: description,
+            minLines: 3,
+            maxLines: 6,
+            decoration: const InputDecoration(
+              labelText: 'Описание (характер, роль, внешность...)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Добавить')),
+      ],
+    ),
+  );
+  if (ok == true && title.text.trim().isNotEmpty) {
+    setState(() {
+      characters.add(StoryItem(
+        title: title.text.trim(),
+        description: description.text.trim(),
+      ));
+    });
+    await saveCharacters();
+  }
+  title.dispose();
+  description.dispose();
+}
+
+Widget charactersPage() {
+  if (characters.isEmpty) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.people_outline, size: 72),
+          const SizedBox(height: 16),
+          const Text('Пока нет персонажей'),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: addCharacter,
+            icon: const Icon(Icons.add),
+            label: const Text('Добавить персонажа'),
+          ),
+        ],
+      ),
+    );
+  }
+  return ListView.separated(
+    padding: const EdgeInsets.all(16),
+    itemCount: characters.length,
+    separatorBuilder: (_, __) => const SizedBox(height: 8),
+    itemBuilder: (ctx, i) => Card(
+      child: ListTile(
+        leading: const CircleAvatar(child: Icon(Icons.person)),
+        title: Text(characters[i].title),
+        subtitle: Text(characters[i].description.isEmpty ? 'Без описания' : characters[i].description),
+        trailing: IconButton(
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () async {
+            setState(() => characters.removeAt(i));
+            await saveCharacters();
+          },
+        ),
+      ),
+    ),
+  );
+}
 }
