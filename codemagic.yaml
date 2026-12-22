@@ -9,6 +9,8 @@ workflows:
         script: flutter create --platforms=android .
       - name: Get packages
         script: flutter pub get
+        - name: Generate app icon
+        script: dart run flutter_launcher_icons
       - name: Build APK
         script: flutter build apk --release
     artifacts:
